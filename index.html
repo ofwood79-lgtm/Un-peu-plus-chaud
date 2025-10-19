@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔥 Quiz – Les Hébos sexuels (Version duo)</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background-color: #111;
+    color: #eee;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  h1, h2 {
+    text-align: center;
+    color: #ff3366;
+  }
+  .question {
+    margin-bottom: 20px;
+    background: #1a1a1a;
+    padding: 15px;
+    border-radius: 10px;
+  }
+  label { display: block; margin: 5px 0; cursor: pointer; }
+  button {
+    background-color: #ff3366;
+    border: none;
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-top: 15px;
+  }
+  button:hover { background-color: #ff6699; }
+  .result {
+    margin-top: 30px;
+    background: #222;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 1.2em;
+  }
+  .link-box {
+    text-align: center;
+    margin-top: 25px;
+    background: #222;
+    padding: 15px;
+    border-radius: 10px;
+  }
+  input[type=text] {
+    width: 80%;
+    padding: 8px;
+    border-radius: 6px;
+    border: none;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🔥 Quiz – Les Hébos sexuels</h1>
+<h2>(Version Duo – Compare tes réponses avec ton/ta partenaire)</h2>
+
+<div class="link-box">
+  <p><strong>Étape 1 :</strong> Choisis ton rôle pour commencer :</p>
+  <button onclick="startQuiz('A')">👤 Personne A</button>
+  <button onclick="startQuiz('B')">👥 Personne B</button>
+</div>
+
+<div id="quiz-container" style="display:none;">
+  <div id="quiz"></div>
+  <button onclick="submitQuiz()">Soumettre mes réponses</button>
+  <div id="result" class="result"></div>
+</div>
+
+<div id="share-container" class="link-box" style="display:none;">
+  <p>Copie ce lien et envoie-le à ton/ta partenaire pour comparer vos réponses :</p>
+  <input type="text" id="share-link" readonly>
+</div>
+
+<div id="compare-container" class="result" style="display:none;"></div>
+
+<script>
+const questions = [
+  "Quand ton désir monte, tu préfères :",
+  "Le lieu qui t’excite le plus :",
+  "Tu découvres que ton/ta partenaire a un fantasme étrange :",
+  "Tu préfères :",
+  "La nudité pour toi, c’est :",
+  "Si tu pouvais enregistrer une seule nuit pour la revoir :",
+  "Quand tu séduis, tu :",
+  "Tu préfères explorer :",
+  "Le bruit du désir :",
+  "Le regard pendant l’acte :",
+  "Le matin après :",
+  "Tes fantasmes, tu :",
+  "Si on te bande les yeux :",
+  "Ton rapport à la dominance :",
+  "La voix qui t’excite le plus :",
+  "Tu préfères que ce soit :",
+  "Le vêtement le plus érotique selon toi :",
+  "Quand tu désires quelqu’un :",
+  "Si ton/ta partenaire veut tester quelque chose de nouveau :",
+  "La lumière pendant :",
+  "Ton signe de passion :",
+  "Ton rapport à la lenteur :",
+  "Si quelqu’un t’observe :",
+  "Le mot “interdit” t’évoque :",
+  "Pour toi, le sexe parfait c’est :"
+];
+
+const choices = [
+  ["A) Prendre le contrôle","B) Te laisser guider","C) Que ça devienne un vrai duel"],
+  ["A) Un endroit public risqué","B) Ton lit, mais avec ambiance","C) Un lieu totalement inattendu"],
+  ["A) Tu veux tout savoir","B) Tu veux l’essayer","C) Tu fais semblant d’être choqué… mais t’adores ça"],
+  ["A) Les longues préliminaires lentes","B) Les sessions brèves mais intenses","C) Une alternance des deux"],
+  ["A) Une libération","B) Un outil de séduction","C) Une arme de domination"],
+  ["A) Celle où tout était parfait","B) Celle où tu t’es lâché sans penser","C) Celle qui t’a laissé des marques"],
+  ["A) Joues avec les mots","B) Utilises le regard","C) Laisses ton silence faire le travail"],
+  ["A) Le plaisir mental","B) Le plaisir physique","C) Le mélange des deux"],
+  ["A) Un souffle","B) Un cri","C) Un silence lourd"],
+  ["A) Tu l’évites","B) Tu le cherches","C) Tu le provoques"],
+  ["A) Café et câlins","B) Silence satisfait","C) Round 2"],
+  ["A) Les gardes pour toi","B) Les partages subtilement","C) Les proposes sans détour"],
+  ["A) Tu stresses","B) Tu frissonnes","C) Tu commandes quand même"],
+  ["A) Curieux","B) Expérimenté","C) Polyvalent"],
+  ["A) Grave et lente","B) Chuchotée","C) Naturelle mais assumée"],
+  ["A) Sauvage","B) Contrôlé","C) Imprévisible"],
+  ["A) Rien","B) Ce qu’on enlève lentement","C) Ce qu’on garde exprès"],
+  ["A) Tu l’imagines","B) Tu le provoques","C) Tu le fais venir à toi"],
+  ["A) Tu poses des questions","B) Tu dis 'montre-moi'","C) Tu réponds 'vas-y fort'"],
+  ["A) Éteinte","B) Douce","C) Pleine face, j’assume"],
+  ["A) Tes mains","B) Ton regard","C) Ton rythme"],
+  ["A) Frustrant","B) Hypnotique","C) Nécessaire"],
+  ["A) Tu figes","B) Tu joues avec","C) Tu t’exhibes"],
+  ["A) Excitation","B) Danger","C) Curiosité"],
+  ["A) Quand le corps oublie la tête","B) Quand tout est dit sans mot","C) Quand le temps s’arrête"]
+];
+
+let currentRole = null;
+
+function startQuiz(role) {
+  currentRole = role;
+  document.querySelector(".link-box").style.display = "none";
+  document.getElementById("quiz-container").style.display = "block";
+  const quizDiv = document.getElementById("quiz");
+  quizDiv.innerHTML = "";
+  questions.forEach((q, i) => {
+    let div = document.createElement("div");
+    div.classList.add("question");
+    div.innerHTML = `<p><strong>${i+1}. ${q}</strong></p>`;
+    choices[i].forEach((c, j) => {
+      div.innerHTML += `<label><input type="radio" name="q${i}" value="${j}"> ${c}</label>`;
+    });
+    quizDiv.appendChild(div);
+  });
+}
+
+function submitQuiz() {
+  const answers = [];
+  for (let i = 0; i < questions.length; i++) {
+    const checked = document.querySelector(`input[name="q${i}"]:checked`);
+    answers.push(checked ? checked.value : null);
+  }
+
+  const encoded = encodeURIComponent(JSON.stringify(answers));
+  localStorage.setItem(`hebo_${currentRole}`, JSON.stringify(answers));
+
+  const link = `${location.origin}${location.pathname}?role=${currentRole}&data=${encoded}`;
+  document.getElementById("share-container").style.display = "block";
+  document.getElementById("share-link").value = link;
+
+  document.getElementById("result").innerHTML = "✅ Réponses enregistrées. Copie le lien ci-dessous et envoie-le à ton/ta partenaire.";
+}
+
+function compareAnswers(a, b) {
+  let matches = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== null && a[i] === b[i]) matches++;
+  }
+  const percent = Math.round((matches / questions.length) * 100);
+  let message = `🔥 Vous avez ${percent}% de compatibilité érotique.`;
+  if (percent > 80) message += "<br>💞 Fusion rare — vos désirs se parlent sans mots.";
+  else if (percent > 50) message += "<br>⚡ Belle alchimie, un terrain à explorer.";
+  else message += "<br>💭 Des univers différents, mais le contraste peut être excitant.";
+
+  document.getElementById("compare-container").innerHTML = message;
+  document.getElementById("compare-container").style.display = "block";
+}
+
+(function checkLink() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const role = urlParams.get("role");
+  const data = urlParams.get("data");
+  if (role && data) {
+    const otherRole = role === "A" ? "B" : "A";
+    const saved = localStorage.getItem(`hebo_${otherRole}`);
+    if (saved) {
+      const currentAnswers = JSON.parse(decodeURIComponent(data));
+      const otherAnswers = JSON.parse(saved);
+      compareAnswers(currentAnswers, otherAnswers);
+      document.getElementById("quiz-container").style.display = "none";
+      document.getElementById("share-container").style.display = "none";
+    } else {
+      document.getElementById("result").innerHTML =
+        `💡 Dis à ton/ta partenaire de remplir le test (${otherRole}) sur son appareil avant d’ouvrir ton lien.`;
+    }
+  }
+})();
+</script>
+</body>
+</html>
